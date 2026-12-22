@@ -2,6 +2,10 @@
 
 **HansStore** is a full-stack e-commerce website focused on footwear retail, featuring a modern, responsive interface and inventory management capabilities.
 
+## Website Preview
+
+![HansStore Homepage](./00a304fd-a920-40f5-bb73-4449c4072395.jpg)
+
 🌐 **Live Website:** https://hansstore-indol.vercel.app
 
 ## Features
