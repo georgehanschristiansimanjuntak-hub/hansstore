@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HansStore – Full Stack E-Commerce Website
+
+**HansStore** is a full-stack e-commerce website focused on footwear retail, featuring a modern, responsive interface and inventory management capabilities.
+
+🌐 **Live Website:** https://hansstore-indol.vercel.app
+
+## Features
+
+### Customer Features
+- Browse footwear products and categories.
+- View product details.
+- Add products to the shopping cart.
+- Checkout and create orders.
+- Customer authentication and account management.
+- View order history and order details.
+
+### Admin Features
+- Manage products and categories.
+- Manage inventory and stock.
+- View and manage customer orders.
+
+### Payment Integration
+- Midtrans Sandbox integration for payment testing.
+- Checkout and order creation workflow.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Next.js | Full-stack web framework |
+| React.js | User interface |
+| TypeScript | Programming language |
+| Tailwind CSS | UI styling |
+| Supabase | Backend and database services |
+| PostgreSQL | Relational database |
+| Midtrans Sandbox | Payment testing |
+| Git & GitHub | Version control |
+| Vercel | Deployment |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+- Node.js
+- npm
+- A Supabase project
+
+### Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/georgehanschristiansimanjuntak-hub/hansstore.git
+```
+
+2. Navigate to the project directory:
+
+```bash
+cd hansstore
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Configure your environment variables in `.env.local` according to the required Supabase and Midtrans settings.
+
+5. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The application is deployed using Vercel.
 
-## Learn More
+**Live Demo:** https://hansstore-indol.vercel.app
 
-To learn more about Next.js, take a look at the following resources:
+## Author
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**George Hans Christian Simanjuntak**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+GitHub: https://github.com/georgehanschristiansimanjuntak-hub
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Developed as a full-stack portfolio project to demonstrate web development, database integration, e-commerce functionality, and inventory management.*
