@@ -9,6 +9,11 @@ import { useCart } from "@/context/CartContext";
 
 const SHIPPING_FEE = 15000;
 
+const inputClass =
+  "w-full rounded-xl border border-[#29414E] bg-[#101820] px-4 py-3 text-[#EAFBFF] placeholder:text-[#8197A5] outline-none transition focus:border-[#00B8D9] focus:ring-2 focus:ring-[#00B8D9]/20";
+
+const labelClass = "mb-2 block text-sm font-medium text-[#A8BAC5]";
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, subtotal, clearCart } = useCart();
@@ -103,19 +108,23 @@ export default function CheckoutPage() {
 
   if (cartItems.length === 0) {
     return (
-      <main className="min-h-screen bg-gray-50 px-4 py-16">
-        <div className="mx-auto max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-bold text-gray-900">
+      <main className="min-h-screen bg-[#101820] px-4 py-16 text-[#EAFBFF]">
+        <div className="mx-auto max-w-lg rounded-2xl border border-[#29414E] bg-[#172631] p-8 text-center shadow-[0_0_35px_rgba(0,184,217,0.08)]">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#00B8D9]/30 bg-[#00B8D9]/10 text-3xl text-[#00B8D9]">
+            🛒
+          </div>
+
+          <h1 className="text-2xl font-bold">
             Keranjang Kosong
           </h1>
 
-          <p className="mt-3 text-gray-600">
+          <p className="mt-3 text-[#A8BAC5]">
             Tambahkan produk ke keranjang sebelum melakukan checkout.
           </p>
 
           <Link
             href="/products"
-            className="mt-6 inline-block rounded-xl bg-black px-6 py-3 font-semibold text-white"
+            className="mt-6 inline-block rounded-xl bg-[#00B8D9] px-6 py-3 font-bold text-[#101820] transition hover:bg-[#70E1F5]"
           >
             Belanja Sekarang
           </Link>
@@ -125,25 +134,48 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
+    <main className="min-h-screen bg-[#101820] px-4 py-10 text-[#EAFBFF]">
       <div className="mx-auto max-w-6xl">
-        <h1 className="mb-8 text-3xl font-bold text-gray-900">
-          Checkout
-        </h1>
+        <div className="mb-8">
+          <p className="mb-2 text-xs font-bold tracking-[0.3em] text-[#00B8D9]">
+            THE FUTURE GAME
+          </p>
+
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+            CHECKOUT
+          </h1>
+
+          <p className="mt-2 text-sm text-[#A8BAC5]">
+            Lengkapi informasi pengiriman untuk menyelesaikan pesananmu.
+          </p>
+
+          <div className="mt-5 h-1 w-24 rounded-full bg-[#00B8D9] shadow-[0_0_12px_#00B8D9]" />
+        </div>
 
         <form
           onSubmit={handleCheckout}
           className="grid gap-8 lg:grid-cols-3"
         >
           <section className="space-y-6 lg:col-span-2">
-            <div className="rounded-2xl bg-white p-6 shadow-sm">
-              <h2 className="mb-6 text-xl font-bold text-gray-900">
-                Informasi Pengiriman
-              </h2>
+            <div className="rounded-2xl border border-[#29414E] bg-[#172631] p-6 shadow-[0_0_30px_rgba(0,184,217,0.04)]">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00B8D9]/10 text-[#00B8D9]">
+                  <span className="text-xl">📦</span>
+                </div>
 
-              <div className="space-y-4">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                  <h2 className="text-xl font-bold">
+                    Informasi Pengiriman
+                  </h2>
+                  <p className="text-xs text-[#8197A5]">
+                    SHIPPING INFORMATION
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                <div>
+                  <label className={labelClass}>
                     Nama Penerima
                   </label>
                   <input
@@ -151,12 +183,12 @@ export default function CheckoutPage() {
                     value={shippingName}
                     onChange={(e) => setShippingName(e.target.value)}
                     placeholder="Nama lengkap penerima"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                  <label className={labelClass}>
                     Nomor WhatsApp / HP
                   </label>
                   <input
@@ -165,12 +197,12 @@ export default function CheckoutPage() {
                     value={shippingPhone}
                     onChange={(e) => setShippingPhone(e.target.value)}
                     placeholder="Contoh: 081234567890"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                  <label className={labelClass}>
                     Alamat Lengkap
                   </label>
                   <textarea
@@ -179,13 +211,13 @@ export default function CheckoutPage() {
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
                     placeholder="Nama jalan, nomor rumah, kelurahan, kecamatan"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                    className={inputClass}
                   />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Kota / Kabupaten
                     </label>
                     <input
@@ -193,12 +225,12 @@ export default function CheckoutPage() {
                       value={shippingCity}
                       onChange={(e) => setShippingCity(e.target.value)}
                       placeholder="Contoh: Medan"
-                      className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                      className={inputClass}
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label className={labelClass}>
                       Kode Pos
                     </label>
                     <input
@@ -208,13 +240,13 @@ export default function CheckoutPage() {
                         setShippingPostalCode(e.target.value)
                       }
                       placeholder="Contoh: 20111"
-                      className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">
+                  <label className={labelClass}>
                     Catatan Pesanan (Opsional)
                   </label>
                   <textarea
@@ -222,7 +254,7 @@ export default function CheckoutPage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Catatan tambahan untuk pesanan"
-                    className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black"
+                    className={inputClass}
                   />
                 </div>
               </div>
@@ -230,16 +262,27 @@ export default function CheckoutPage() {
 
             <Link
               href="/cart"
-              className="inline-block text-sm font-medium text-gray-600 hover:text-black"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#A8BAC5] transition hover:text-[#00B8D9]"
             >
               ← Kembali ke Keranjang
             </Link>
           </section>
 
-          <aside className="h-fit rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-5 text-xl font-bold text-gray-900">
-              Ringkasan Pesanan
-            </h2>
+          <aside className="h-fit rounded-2xl border border-[#29414E] bg-[#172631] p-6 shadow-[0_0_30px_rgba(0,184,217,0.06)]">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00B8D9]/10 text-[#00B8D9]">
+                <span className="text-xl">🧾</span>
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold">
+                  Ringkasan Pesanan
+                </h2>
+                <p className="text-xs text-[#8197A5]">
+                  ORDER SUMMARY
+                </p>
+              </div>
+            </div>
 
             <div className="space-y-4">
               {cartItems.map((item) => (
@@ -248,16 +291,16 @@ export default function CheckoutPage() {
                   className="flex justify-between gap-4 text-sm"
                 >
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-semibold text-[#EAFBFF]">
                       {item.name}
                     </p>
-                    <p className="text-gray-500">
+                    <p className="mt-1 text-[#8197A5]">
                       {item.quantity} × Rp{" "}
                       {item.price.toLocaleString("id-ID")}
                     </p>
                   </div>
 
-                  <p className="whitespace-nowrap font-semibold text-gray-900">
+                  <p className="whitespace-nowrap font-bold text-[#EAFBFF]">
                     Rp{" "}
                     {(item.price * item.quantity).toLocaleString("id-ID")}
                   </p>
@@ -265,33 +308,33 @@ export default function CheckoutPage() {
               ))}
             </div>
 
-            <div className="my-5 border-t border-gray-200" />
+            <div className="my-5 border-t border-[#29414E]" />
 
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Subtotal</span>
-                <span className="font-medium">
+                <span className="text-[#A8BAC5]">Subtotal</span>
+                <span className="font-medium text-[#EAFBFF]">
                   Rp {subtotal.toLocaleString("id-ID")}
                 </span>
               </div>
 
               <div className="flex justify-between">
-                <span className="text-gray-600">Ongkos Kirim</span>
-                <span className="font-medium">
+                <span className="text-[#A8BAC5]">Ongkos Kirim</span>
+                <span className="font-medium text-[#EAFBFF]">
                   Rp {SHIPPING_FEE.toLocaleString("id-ID")}
                 </span>
               </div>
 
-              <div className="flex justify-between border-t border-gray-200 pt-4 text-base font-bold">
-                <span>Total</span>
-                <span>
+              <div className="flex justify-between border-t border-[#29414E] pt-4 text-base font-bold">
+                <span>Total Pembayaran</span>
+                <span className="text-[#00B8D9]">
                   Rp {total.toLocaleString("id-ID")}
                 </span>
               </div>
             </div>
 
             {errorMessage && (
-              <div className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-600">
+              <div className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
                 {errorMessage}
               </div>
             )}
@@ -299,14 +342,19 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={loading || cartItems.length === 0}
-              className="mt-6 w-full rounded-xl bg-black px-6 py-4 font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-xl bg-[#00B8D9] px-6 py-4 font-black tracking-wide text-[#101820] shadow-[0_0_20px_rgba(0,184,217,0.18)] transition hover:bg-[#70E1F5] hover:shadow-[0_0_25px_rgba(0,184,217,0.35)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "MEMPROSES PESANAN..." : "BUAT PESANAN"}
+              {loading ? "MEMPROSES PESANAN..." : "BUAT PESANAN →"}
             </button>
 
-            <p className="mt-3 text-center text-xs text-gray-500">
+            <p className="mt-4 text-center text-xs leading-relaxed text-[#8197A5]">
               Pembayaran dilanjutkan melalui Midtrans setelah pesanan dibuat.
             </p>
+
+            <div className="mt-5 flex items-center justify-center gap-2 border-t border-[#29414E] pt-4 text-xs text-[#8197A5]">
+              <span className="text-[#00B8D9]">🔒</span>
+              Secure Checkout
+            </div>
           </aside>
         </form>
       </div>
