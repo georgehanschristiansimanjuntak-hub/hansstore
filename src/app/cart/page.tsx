@@ -30,10 +30,7 @@ export default function CartPage() {
             HANS<span className="text-neutral-400">STORE.</span>
           </Link>
 
-          <Link
-            href="/"
-            className="text-sm font-semibold hover:text-neutral-500"
-          >
+          <Link href="/" className="text-sm font-semibold hover:text-neutral-500">
             ← Continue Shopping
           </Link>
         </div>
@@ -45,11 +42,9 @@ export default function CartPage() {
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-neutral-400">
               Your Shopping Bag
             </p>
-
             <h1 className="mt-3 text-3xl font-black md:text-4xl">
               Shopping Cart
             </h1>
-
             <p className="mt-2 text-sm text-neutral-500">
               {cartCount} item(s) in your cart
             </p>
@@ -68,15 +63,12 @@ export default function CartPage() {
         {cartItems.length === 0 ? (
           <div className="rounded-2xl border border-neutral-200 bg-white px-6 py-20 text-center">
             <div className="text-5xl">🛒</div>
-
             <h2 className="mt-6 text-xl font-black">
               Your cart is empty
             </h2>
-
             <p className="mt-3 text-sm text-neutral-500">
               You haven't added any products to your shopping cart yet.
             </p>
-
             <Link
               href="/"
               className="mt-8 inline-block rounded-xl bg-neutral-950 px-8 py-4 text-sm font-bold text-white hover:bg-neutral-700"
@@ -175,7 +167,6 @@ export default function CartPage() {
 
                   <div className="text-left sm:text-right">
                     <p className="text-xs text-neutral-400">Subtotal</p>
-
                     <p className="mt-2 font-black">
                       {formatPrice(item.price * item.quantity)}
                     </p>
@@ -193,7 +184,6 @@ export default function CartPage() {
                 <span className="text-neutral-500">
                   Subtotal ({cartCount} items)
                 </span>
-
                 <span className="font-bold">
                   {formatPrice(subtotal)}
                 </span>
@@ -201,7 +191,6 @@ export default function CartPage() {
 
               <div className="mt-4 flex justify-between text-sm">
                 <span className="text-neutral-500">Shipping</span>
-
                 <span className="text-neutral-400">
                   Calculated at checkout
                 </span>
@@ -211,18 +200,17 @@ export default function CartPage() {
 
               <div className="flex items-center justify-between">
                 <span className="font-bold">Total</span>
-
                 <span className="text-xl font-black">
                   {formatPrice(subtotal)}
                 </span>
               </div>
 
-              <button
-                disabled
-                className="mt-7 w-full cursor-not-allowed rounded-xl bg-neutral-950 py-4 text-sm font-bold text-white opacity-50"
+              <Link
+                href="/checkout"
+                className="mt-7 block w-full rounded-xl bg-neutral-950 py-4 text-center text-sm font-bold text-white transition hover:bg-neutral-700"
               >
-                PROCEED TO CHECKOUT — COMING SOON
-              </button>
+                PROCEED TO CHECKOUT
+              </Link>
 
               <p className="mt-4 text-center text-xs leading-6 text-neutral-400">
                 Shipping costs will be calculated during checkout.

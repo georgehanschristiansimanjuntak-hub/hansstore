@@ -22,6 +22,7 @@ type Product = {
   name: string;
   sku: string;
   category: string;
+  category_id: string | null;
   price: number;
   stock: number;
   image_url: string | null;
@@ -32,11 +33,13 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 export default function ProductsPage() {
   const router = useRouter();
+  const supabase = createClient();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pageError, setPageError] = useState("");
@@ -51,8 +54,6 @@ export default function ProductsPage() {
     price: "",
     stock: "",
   });
-
-  const supabase = createClient();
 
   const formatPrice = (price: number) =>
     new Intl.NumberFormat("id-ID", {
@@ -102,7 +103,7 @@ export default function ProductsPage() {
         supabase
           .from("products")
           .select(
-            "id, name, sku, price, image_url, categories(name), inventory(quantity, warehouse_id)"
+            "id, name, sku, price, image_url, category_id, categories(name), inventory(quantity, warehouse_id)"
           )
           .order("created_at", { ascending: false }),
       ]);
@@ -133,6 +134,7 @@ export default function ProductsPage() {
           name: item.name,
           sku: item.sku,
           category: category?.name ?? "-",
+          category_id: item.category_id,
           price: Number(item.price),
           stock: Number(mainInventory?.quantity ?? 0),
           image_url: item.image_url,
@@ -169,7 +171,7 @@ export default function ProductsPage() {
       return;
     }
 
-    if (previewImage) {
+    if (previewImage.startsWith("blob:")) {
       URL.revokeObjectURL(previewImage);
     }
 
@@ -178,12 +180,13 @@ export default function ProductsPage() {
   }
 
   function resetForm() {
-    if (previewImage) {
+    if (previewImage.startsWith("blob:")) {
       URL.revokeObjectURL(previewImage);
     }
 
     setSelectedImage(null);
     setPreviewImage("");
+    setEditingProduct(null);
 
     setForm({
       name: "",
@@ -196,7 +199,28 @@ export default function ProductsPage() {
     setShowForm(false);
   }
 
-  async function addProduct(event: FormEvent<HTMLFormElement>) {
+  function openAddForm() {
+    resetForm();
+    setShowForm(true);
+  }
+
+  function openEditForm(product: Product) {
+    setEditingProduct(product);
+    setSelectedImage(null);
+    setPreviewImage(product.image_url ?? "");
+
+    setForm({
+      name: product.name,
+      sku: product.sku,
+      categoryId: product.category_id ?? "",
+      price: String(product.price),
+      stock: String(product.stock),
+    });
+
+    setShowForm(true);
+  }
+
+  async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (saving) return;
@@ -206,12 +230,13 @@ export default function ProductsPage() {
       return;
     }
 
-    if (
-      products.some(
-        (product) =>
-          product.sku.toLowerCase() === form.sku.trim().toLowerCase()
-      )
-    ) {
+    const duplicateSku = products.some(
+      (product) =>
+        product.sku.toLowerCase() === form.sku.trim().toLowerCase() &&
+        product.id !== editingProduct?.id
+    );
+
+    if (duplicateSku) {
       alert("SKU already exists.");
       return;
     }
@@ -231,19 +256,8 @@ export default function ProductsPage() {
         throw new Error("Your login session has expired. Please log in again.");
       }
 
-      const { data: warehouse, error: warehouseError } = await supabase
-        .from("warehouses")
-        .select("id")
-        .eq("code", "WH-MAIN")
-        .single();
+      let imageUrl = editingProduct?.image_url ?? null;
 
-      if (warehouseError || !warehouse) {
-        throw new Error("Main warehouse WH-MAIN was not found.");
-      }
-
-      let imageUrl: string | null = null;
-
-      // Upload image to Supabase Storage
       if (selectedImage) {
         const safeFileName = selectedImage.name
           .replace(/[^a-zA-Z0-9.-]/g, "-")
@@ -277,45 +291,67 @@ export default function ProductsPage() {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
 
-      // Insert product into database
-      const { data: newProduct, error: productError } = await supabase
-        .from("products")
-        .insert({
-          name: productName,
-          slug,
-          sku: productSku,
-          category_id: form.categoryId || null,
-          price: Number(form.price),
-          image_url: imageUrl,
-          is_active: true,
-        })
-        .select("id")
-        .single();
+      const productData = {
+        name: productName,
+        slug,
+        sku: productSku,
+        category_id: form.categoryId || null,
+        price: Number(form.price),
+        image_url: imageUrl,
+      };
 
-      if (productError) throw productError;
+      if (editingProduct) {
+        const { error: updateError } = await supabase
+          .from("products")
+          .update(productData)
+          .eq("id", editingProduct.id);
 
-      insertedProductId = newProduct.id;
+        if (updateError) throw updateError;
 
-      // Insert initial stock into main warehouse
-      const { error: inventoryError } = await supabase
-        .from("inventory")
-        .insert({
-          product_id: newProduct.id,
-          warehouse_id: warehouse.id,
-          quantity: Number(form.stock),
-          low_stock_threshold: 5,
-        });
+        alert("Product successfully updated!");
+      } else {
+        const { data: warehouse, error: warehouseError } = await supabase
+          .from("warehouses")
+          .select("id")
+          .eq("code", "WH-MAIN")
+          .single();
 
-      if (inventoryError) throw inventoryError;
+        if (warehouseError || !warehouse) {
+          throw new Error("Main warehouse WH-MAIN was not found.");
+        }
 
-      alert("Product successfully saved!");
+        const { data: newProduct, error: productError } = await supabase
+          .from("products")
+          .insert({
+            ...productData,
+            is_active: true,
+          })
+          .select("id")
+          .single();
+
+        if (productError) throw productError;
+
+        insertedProductId = newProduct.id;
+
+        const { error: inventoryError } = await supabase
+          .from("inventory")
+          .insert({
+            product_id: newProduct.id,
+            warehouse_id: warehouse.id,
+            quantity: Number(form.stock),
+            low_stock_threshold: 5,
+          });
+
+        if (inventoryError) throw inventoryError;
+
+        alert("Product successfully saved!");
+      }
 
       resetForm();
       await loadData();
     } catch (error: any) {
       console.error("Save product error:", error);
 
-      // Attempt to clean up if saving inventory failed
       if (insertedProductId) {
         await supabase
           .from("products")
@@ -323,7 +359,6 @@ export default function ProductsPage() {
           .eq("id", insertedProductId);
       }
 
-      // Remove uploaded image if saving failed
       if (uploadedImagePath) {
         await supabase.storage
           .from(BUCKET_NAME)
@@ -402,7 +437,7 @@ export default function ProductsPage() {
               </div>
 
               <button
-                onClick={() => setShowForm(true)}
+                onClick={openAddForm}
                 className="bg-neutral-950 px-5 py-3 text-sm font-semibold text-white hover:bg-neutral-700"
               >
                 + Add Product
@@ -412,9 +447,7 @@ export default function ProductsPage() {
             <div className="mb-6 grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-neutral-200 bg-white p-5">
                 <p className="text-sm text-neutral-500">Total Products</p>
-                <p className="mt-3 text-3xl font-bold">
-                  {products.length}
-                </p>
+                <p className="mt-3 text-3xl font-bold">{products.length}</p>
               </div>
 
               <div className="rounded-xl border border-neutral-200 bg-white p-5">
@@ -479,52 +512,63 @@ export default function ProductsPage() {
                           Loading products...
                         </td>
                       </tr>
-                    ) : filtered.map((product) => (
-                      <tr key={product.id}>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            {product.image_url ? (
-                              <img
-                                src={product.image_url}
-                                alt={product.name}
-                                className="h-14 w-14 rounded-lg border border-neutral-200 object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-neutral-100 text-xs text-neutral-400">
-                                No Image
-                              </div>
-                            )}
+                    ) : (
+                      filtered.map((product) => (
+                        <tr key={product.id}>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              {product.image_url ? (
+                                <img
+                                  src={product.image_url}
+                                  alt={product.name}
+                                  className="h-14 w-14 rounded-lg border border-neutral-200 object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-neutral-100 text-xs text-neutral-400">
+                                  No Image
+                                </div>
+                              )}
 
-                            <span className="font-semibold">
-                              {product.name}
-                            </span>
-                          </div>
-                        </td>
+                              <span className="font-semibold">
+                                {product.name}
+                              </span>
+                            </div>
+                          </td>
 
-                        <td className="px-6 py-5 text-neutral-500">
-                          {product.sku}
-                        </td>
+                          <td className="px-6 py-5 text-neutral-500">
+                            {product.sku}
+                          </td>
 
-                        <td className="px-6 py-5 text-neutral-500">
-                          {product.category}
-                        </td>
+                          <td className="px-6 py-5 text-neutral-500">
+                            {product.category}
+                          </td>
 
-                        <td className="whitespace-nowrap px-6 py-5">
-                          {formatPrice(product.price)}
-                        </td>
+                          <td className="whitespace-nowrap px-6 py-5">
+                            {formatPrice(product.price)}
+                          </td>
 
-                        <td className="px-6 py-5">{product.stock}</td>
+                          <td className="px-6 py-5">{product.stock}</td>
 
-                        <td className="px-6 py-5">
-                          <button
-                            onClick={() => deleteProduct(product)}
-                            className="font-semibold text-red-600 hover:underline"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                          <td className="px-6 py-5">
+                            <div className="flex items-center gap-4">
+                              <button
+                                onClick={() => openEditForm(product)}
+                                className="font-semibold text-blue-600 hover:underline"
+                              >
+                                Edit
+                              </button>
+
+                              <button
+                                onClick={() => deleteProduct(product)}
+                                className="font-semibold text-red-600 hover:underline"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
 
                     {!loading && filtered.length === 0 && (
                       <tr>
@@ -548,7 +592,9 @@ export default function ProductsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="my-auto w-full max-w-lg rounded-xl bg-white p-6">
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold">Add New Product</h2>
+              <h2 className="text-xl font-bold">
+                {editingProduct ? "Edit Product" : "Add New Product"}
+              </h2>
 
               <button
                 onClick={resetForm}
@@ -558,7 +604,7 @@ export default function ProductsPage() {
               </button>
             </div>
 
-            <form onSubmit={addProduct} className="space-y-4">
+            <form onSubmit={saveProduct} className="space-y-4">
               <div>
                 <label className="mb-2 block text-sm font-semibold">
                   Product Name
@@ -632,23 +678,35 @@ export default function ProductsPage() {
                 />
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-semibold">
-                  Initial Stock
-                </label>
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="20"
-                  value={form.stock}
-                  onChange={(e) =>
-                    setForm({ ...form, stock: e.target.value })
-                  }
-                  className="w-full border border-neutral-200 p-3 text-sm"
-                />
-              </div>
+              {!editingProduct && (
+                <div>
+                  <label className="mb-2 block text-sm font-semibold">
+                    Initial Stock
+                  </label>
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="20"
+                    value={form.stock}
+                    onChange={(e) =>
+                      setForm({ ...form, stock: e.target.value })
+                    }
+                    className="w-full border border-neutral-200 p-3 text-sm"
+                  />
+                </div>
+              )}
+
+              {editingProduct && (
+                <div className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-600">
+                  Current stock: <strong>{editingProduct.stock}</strong>
+                  <p className="mt-1 text-xs">
+                    To change stock, use the Inventory menu so stock
+                    movements remain recorded correctly.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="mb-2 block text-sm font-semibold">
@@ -663,7 +721,7 @@ export default function ProductsPage() {
                 />
 
                 <p className="mt-2 text-xs text-neutral-500">
-                  Select a JPG, PNG, or other image file. Maximum size: 5 MB.
+                  Select an image file. Maximum size: 5 MB.
                 </p>
 
                 {previewImage && (
@@ -695,7 +753,11 @@ export default function ProductsPage() {
                   disabled={saving}
                   className="flex-1 bg-neutral-950 py-3 text-sm font-semibold text-white disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Save Product"}
+                  {saving
+                    ? "Saving..."
+                    : editingProduct
+                      ? "Update Product"
+                      : "Save Product"}
                 </button>
               </div>
             </form>
